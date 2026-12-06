@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "accessWidener": "ultraoutline.accesswidener",
   "id": "ultraoutline",
   "version": "${version}",
   "name": "UltraOutline",
