@@ -10,7 +10,7 @@ public class OutlinePipelines {
     public static final RenderPipeline THROUGH_WALLS =
             RenderPipelines.register(
                     RenderPipeline.builder(
-                            RenderPipelines.DEBUG_FILLED_SNIPPET
+                            RenderPipelines.DEBUG_FILLED
                     )
                     .withLocation(
                             Identifier.of(
