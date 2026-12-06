@@ -28,3 +28,9 @@ jobs:
 
       - name: Build mod
         run: gradle build --no-daemon
+
+      - name: Upload Mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: UltraOutline
+          path: build/libs/*.jar
