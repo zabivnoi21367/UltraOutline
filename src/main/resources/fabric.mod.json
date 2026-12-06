@@ -8,6 +8,7 @@
     "zabivnoi21367"
   ],
   "license": "MIT",
+  "icon": "assets/ultraoutline/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
