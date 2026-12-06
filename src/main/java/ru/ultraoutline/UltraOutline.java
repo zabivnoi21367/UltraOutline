@@ -1,6 +1,5 @@
 package ru.ultraoutline;
 
-import com.mojang.blaze3d.platform.InputUtil;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -23,7 +22,6 @@ public class UltraOutline implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-
         CONFIG = OutlineConfig.load();
 
         KeyBinding.Category category = KeyBinding.Category.create(
@@ -46,9 +44,7 @@ public class UltraOutline implements ClientModInitializer {
                 if (client.currentScreen instanceof ConfigScreen) {
                     client.setScreen(null);
                 } else if (client.currentScreen == null) {
-                    client.setScreen(
-                            new ConfigScreen(null, CONFIG)
-                    );
+                    client.setScreen(new ConfigScreen(null, CONFIG));
                 }
             }
         });
