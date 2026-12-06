@@ -19,28 +19,22 @@ public class OutlineConfig {
                     .getConfigDir()
                     .resolve("ultraoutline.json");
 
-    // Основные настройки
     public boolean enabled = true;
 
-    // Цвет
     public float hue = 0.52f;
-    public float brightness = 1.0f;
+    public float brightness = 0.0f;
     public float darkness = 0.0f;
 
-    // Радужный режим
     public boolean rainbow = false;
     public float rainbowSpeed = 1.0f;
 
-    // Обводка
     public float thickness = 2.0f;
     public float opacity = 1.0f;
     public boolean throughBlocks = false;
 
-    // Заливка
     public boolean fillEnabled = false;
     public float fillOpacity = 0.25f;
 
-    // Старые RGB — для совместимости
     public int red = 0;
     public int green = 220;
     public int blue = 255;
@@ -76,25 +70,37 @@ public class OutlineConfig {
     }
 
     public int getColor() {
-        int color = java.awt.Color.HSBtoRGB(
-                Math.max(0.0f, Math.min(1.0f, hue)),
+        int rgb = java.awt.Color.HSBtoRGB(
+                clamp(hue),
                 1.0f,
-                Math.max(0.0f, Math.min(1.0f, brightness))
+                1.0f
         );
 
-        int r = (color >> 16) & 0xFF;
-        int g = (color >> 8) & 0xFF;
-        int b = color & 0xFF;
+        return adjustColor(rgb);
+    }
 
-        float factor = 1.0f - Math.max(
-                0.0f,
-                Math.min(1.0f, darkness)
-        );
+    public int adjustColor(int rgb) {
+        float light = clamp(brightness);
+        float dark = clamp(darkness);
+
+        int r = (rgb >> 16) & 0xFF;
+        int g = (rgb >> 8) & 0xFF;
+        int b = rgb & 0xFF;
+
+        r = Math.round(r + (255 - r) * light);
+        g = Math.round(g + (255 - g) * light);
+        b = Math.round(b + (255 - b) * light);
+
+        float factor = 1.0f - dark;
 
         r = Math.round(r * factor);
         g = Math.round(g * factor);
         b = Math.round(b * factor);
 
         return (r << 16) | (g << 8) | b;
+    }
+
+    private static float clamp(float value) {
+        return Math.max(0.0f, Math.min(1.0f, value));
     }
 }
