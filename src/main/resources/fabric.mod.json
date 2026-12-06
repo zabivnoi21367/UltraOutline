@@ -1,1 +1,23 @@
-
+{
+  "schemaVersion": 1,
+  "id": "ultraoutline",
+  "version": "${version}",
+  "name": "UltraOutline",
+  "description": "Beautiful customizable block outlines for Minecraft.",
+  "authors": [
+    "zabivnoi21367"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "ru.ultraoutline.UltraOutline"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
