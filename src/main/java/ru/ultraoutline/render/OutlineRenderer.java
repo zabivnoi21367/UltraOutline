@@ -66,11 +66,10 @@ public class OutlineRenderer {
             return;
         }
 
-        float alpha = clamp(config.opacity, 0.0f, 1.0f);
+        float alpha = clamp(config.opacity);
 
-        int rgb = getCurrentColor();
-
-        int color = ((int) (alpha * 255) << 24) | rgb;
+        int color = ((int) (alpha * 255) << 24)
+                | getCurrentColor();
 
         VertexConsumer vertexConsumer =
                 context.consumers().getBuffer(RenderLayers.LINES);
@@ -100,31 +99,18 @@ public class OutlineRenderer {
             hue = config.hue;
         }
 
-        hue = clamp(hue, 0.0f, 1.0f);
-
-        float brightness = clamp(config.brightness, 0.0f, 1.0f);
-        float darkness = clamp(config.darkness, 0.0f, 1.0f);
+        hue = clamp(hue);
 
         int rgb = java.awt.Color.HSBtoRGB(
                 hue,
                 1.0f,
-                brightness
+                1.0f
         );
 
-        int red = (rgb >> 16) & 0xFF;
-        int green = (rgb >> 8) & 0xFF;
-        int blue = rgb & 0xFF;
-
-        float factor = 1.0f - darkness;
-
-        red = Math.round(red * factor);
-        green = Math.round(green * factor);
-        blue = Math.round(blue * factor);
-
-        return (red << 16) | (green << 8) | blue;
+        return config.adjustColor(rgb);
     }
 
-    private static float clamp(float value, float min, float max) {
-        return Math.max(min, Math.min(max, value));
+    private static float clamp(float value) {
+        return Math.max(0.0f, Math.min(1.0f, value));
     }
 }
