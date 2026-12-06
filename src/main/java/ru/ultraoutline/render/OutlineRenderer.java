@@ -56,7 +56,7 @@ public class OutlineRenderer {
 
         Vec3d cameraPos = client.gameRenderer
                 .getCamera()
-                .getPos();
+                .getCameraPos();
 
         VoxelShape shape = client.world
                 .getBlockState(pos)
