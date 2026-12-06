@@ -1,14 +1,18 @@
 package ru.ultraoutline.render;
 
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+
 import ru.ultraoutline.config.OutlineConfig;
 
 public class OutlineRenderer {
@@ -18,19 +22,19 @@ public class OutlineRenderer {
     public static void register(OutlineConfig outlineConfig) {
         config = outlineConfig;
 
-        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
-            render(context.matrixStack(), context.consumers(), context.camera().getPos());
-        });
+        WorldRenderEvents.AFTER_ENTITIES.register(
+                OutlineRenderer::render
+        );
     }
 
-    private static void render(
-            MatrixStack matrices,
-            net.minecraft.client.render.VertexConsumerProvider consumers,
-            Vec3d cameraPos
-    ) {
+    private static void render(WorldRenderContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
 
-        if (!config.enabled || client.world == null || client.player == null) {
+        if (config == null || !config.enabled) {
+            return;
+        }
+
+        if (client.world == null || client.player == null) {
             return;
         }
 
@@ -38,36 +42,49 @@ public class OutlineRenderer {
             return;
         }
 
+        MatrixStack matrices = context.matrixStack();
+        VertexConsumerProvider consumers = context.consumers();
+
+        if (matrices == null || consumers == null) {
+            return;
+        }
+
         BlockPos pos = hit.getBlockPos();
 
-        if (!client.world.getBlockState(pos).isAir()) {
-            Box box = new Box(pos).expand(0.002)
-                    .offset(-cameraPos.x, -cameraPos.y, -cameraPos.z);
-
-            int color = config.getColor();
-
-            float red = ((color >> 16) & 255) / 255f;
-            float green = ((color >> 8) & 255) / 255f;
-            float blue = (color & 255) / 255f;
-
-            VertexConsumer vertexConsumer =
-                    consumers.getBuffer(RenderLayer.getLines());
-
-            matrices.push();
-
-            matrices.translate(0, 0, 0);
-
-            net.minecraft.client.render.WorldRenderer.drawBox(
-                    matrices,
-                    vertexConsumer,
-                    box,
-                    red,
-                    green,
-                    blue,
-                    config.opacity
-            );
-
-            matrices.pop();
+        if (client.world.getBlockState(pos).isAir()) {
+            return;
         }
+
+        Vec3d cameraPos = context.camera().getPos();
+
+        Box box = new Box(pos)
+                .expand(0.002)
+                .offset(
+                        -cameraPos.x,
+                        -cameraPos.y,
+                        -cameraPos.z
+                );
+
+        float red = config.red / 255.0f;
+        float green = config.green / 255.0f;
+        float blue = config.blue / 255.0f;
+        float alpha = Math.max(0.0f, Math.min(1.0f, config.opacity));
+
+        VertexConsumer vertexConsumer =
+                consumers.getBuffer(RenderLayer.getLines());
+
+        matrices.push();
+
+        WorldRenderer.drawBox(
+                matrices,
+                vertexConsumer,
+                box,
+                red,
+                green,
+                blue,
+                alpha
+        );
+
+        matrices.pop();
     }
 }
